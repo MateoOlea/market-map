@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="favicon.png?v=6">
+<link rel="apple-touch-icon" sizes="180x180" href="icon_180.png?v=6">
+<title>Trading Home · shared view</title>
+<style>html,body{margin:0;height:100%;background:#05070a}</style>
+</head>
+<body>
+<script>
+(function () {
+  
+  const LOCK_SHA = "";
+  const css = `
+#lk{position:fixed;inset:0;z-index:99999;background:#05070a;color:#d6dde6;font-family:Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .9s ease,transform 1.1s cubic-bezier(.7,0,.2,1),filter 1.1s ease}
+#lk canvas{position:absolute;inset:0;width:100%;height:100%}
+#lk .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(5,7,10,0) 0%,rgba(5,7,10,.55) 60%,#05070a 100%);pointer-events:none}
+#lk .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);pointer-events:none}
+#lk .corner{position:absolute;font:11px/1.6 'JetBrains Mono',ui-monospace,Consolas,monospace;color:#5b6b7d;letter-spacing:.08em;text-transform:uppercase}
+#lk .tl{top:22px;left:26px}#lk .tr{top:22px;right:26px;text-align:right}#lk .bl{bottom:22px;left:26px}#lk .br{bottom:22px;right:26px;text-align:right}
+#lk .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981;margin-right:7px;animation:lkp 1.6s infinite}
+@keyframes lkp{50%{opacity:.35}}
+#lk .box{position:relative;width:min(520px,88vw);padding:42px 40px 34px;border:1px solid rgba(120,160,200,.18);border-radius:18px;background:rgba(10,14,20,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);text-align:center}
+#lk .box:before{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1px;background:linear-gradient(135deg,rgba(56,189,248,.55),rgba(16,185,129,.15) 40%,rgba(139,92,246,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+#lk .emb{width:104px;height:104px;margin:-6px auto 16px;position:relative}
+#lk .emb svg{width:104px;height:104px;overflow:visible}
+#lk #lkring{transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 6px rgba(56,189,248,.7))}
+#lk #lkmark{transition:transform .6s cubic-bezier(.3,1.6,.5,1),filter .6s}
+#lk.won #lkmark{transform:scale(1.08);filter:drop-shadow(0 0 3px rgba(10,92,230,.5))}
+#lk .ring{transform-origin:31px 31px;animation:lkr 9s linear infinite}
+@keyframes lkr{to{transform:rotate(360deg)}}
+#lk h1{margin:0;font-size:13px;font-weight:600;letter-spacing:.42em;color:#8fa3b8;text-transform:uppercase}
+#lk h2{margin:8px 0 4px;font-size:30px;font-weight:700;letter-spacing:-.01em;color:#f1f5f9}
+#lk .sub{font:11px 'JetBrains Mono',ui-monospace,Consolas,monospace;color:#5b6b7d;letter-spacing:.12em;text-transform:uppercase;margin-bottom:28px}
+#lk .f{position:relative}
+#lk input{width:100%;box-sizing:border-box;padding:17px 54px 17px 20px;font:600 20px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.35em;color:#e2e8f0;background:rgba(2,4,8,.85);border:1px solid #243244;border-radius:12px;outline:none;text-align:center;transition:border-color .2s,box-shadow .2s}
+#lk input::placeholder{letter-spacing:.2em;color:#3c4a5a;font-weight:500;font-size:13px}
+#lk input:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.12),0 0 28px rgba(56,189,248,.18)}
+#lk .go{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:9px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;font-size:18px;cursor:pointer}
+#lk .msg{height:20px;margin-top:14px;font:12px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:#5b6b7d}
+#lk .msg.bad{color:#f43f5e}#lk .msg.ok{color:#10b981}
+#lk [hidden]{display:none!important}
+#lk .fid{margin-top:10px}
+#lk .fidb{display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border:1px solid #243244;border-radius:12px;background:rgba(2,4,8,.85);color:#e2e8f0;font:600 12px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+#lk .fidb:hover,#lk .fidb:focus{border-color:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.12);outline:none}
+#lk .fidb svg{color:#38bdf8}
+#lk .fidset{display:inline-block;margin-top:12px;font:11px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#5b6b7d;text-decoration:none}
+#lk .fidset:hover{color:#8fa3b8}
+#lk .bar{height:2px;margin-top:6px;background:#111a24;border-radius:2px;overflow:hidden}
+#lk .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#10b981)}
+#lk.shake .box{animation:lks .45s}
+@keyframes lks{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#lk.bad input{border-color:#f43f5e;box-shadow:0 0 0 4px rgba(244,63,94,.12)}
+#lk.open{opacity:0;pointer-events:none}
+body.lkon>*:not(#lk){filter:blur(10px) brightness(.4)}
+body.lkout>*:not(#lk){animation:lkin 1.2s ease both}
+@keyframes lkin{from{filter:blur(10px) brightness(.4);transform:scale(.96)}to{filter:none;transform:none}}
+@media (max-width:600px){#lk .corner{display:none}#lk .box{padding:32px 22px 26px}#lk h2{font-size:24px}#lk input{font-size:17px}}
+/* 20 Dec 2026: black and white look. Red stays for a wrong key only. */
+#lk{background:#000;color:#fff}#lk .vig,#lk .scan{display:none}
+#lk .corner,#lk .sub,#lk .msg,#lk .fidset{color:#8a8a8a;font-family:Inter,system-ui,sans-serif}#lk .dot{background:#fff;box-shadow:none}
+#lk .box{background:#0a0a0a;border-color:#2b2b2b;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}#lk .box:before{display:none}
+#lk #lkring,#lk.won #lkmark{filter:none}#lk h1{color:#9a9a9a;font-weight:500}#lk h2{color:#fff;font-weight:600}
+#lk input{background:#000;border-color:#3a3a3a;border-radius:4px;color:#fff;font-family:Inter,system-ui,sans-serif}#lk input::placeholder{color:#7d7d7d}
+#lk input:focus{border-color:#fff;box-shadow:none}#lk .go{background:#fff;color:#000;border-radius:3px}
+#lk .fidb{background:transparent;border-color:#3a3a3a;border-radius:4px;color:#fff;font-family:Inter,system-ui,sans-serif}#lk .fidb svg{color:#fff}
+#lk .fidb:hover,#lk .fidb:focus{border-color:#fff;box-shadow:none}#lk .fidset:hover,#lk .msg.ok{color:#fff}
+#lk.bad input{border-color:#f43f5e;box-shadow:none}#lk .msg.bad{color:#f43f5e}`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+  const lk = document.createElement("div"); lk.id = "lk";
+  const now = new Date();
+  lk.innerHTML = `<canvas></canvas><div class="vig"></div><div class="scan"></div>
+  <div class="corner tl"><span class="dot"></span>Secure session &middot; node SHARED</div>
+  <div class="corner tr" id="lkclock"></div>
+  <div class="corner bl">Market Engine v3 &middot; read-only research</div>
+  <div class="corner br">Private link &middot; read-only</div>
+  <div class="box">
+    <div class="emb"><svg viewBox="0 0 96 96"><defs><linearGradient id="lkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+      </defs>
+      <circle cx="48" cy="48" r="44" fill="none" stroke="#3a3a3a" stroke-width="3"/>
+      <circle id="lkring" cx="48" cy="48" r="44" fill="none" stroke="url(#lkg)" stroke-width="3.2" stroke-linecap="round" transform="rotate(-90 48 48)" stroke-dasharray="276.46" stroke-dashoffset="276.46"/>
+      <circle cx="48" cy="48" r="36" fill="#ffffff"/>
+      <g id="lkmark" style="transform-origin:48px 48px"><g fill="#000"><polygon points="39.47,19.97 42.82,23.32 39.47,26.66 36.13,23.32"/><polygon points="48.00,19.97 51.35,23.32 48.00,26.66 44.65,23.32"/><polygon points="56.53,19.97 59.87,23.32 56.53,26.66 53.18,23.32"/><polygon points="30.95,28.50 34.29,31.85 30.95,35.19 27.60,31.85"/><polygon points="38.16,28.50 41.51,31.85 38.16,35.19 34.82,31.85"/><polygon points="57.84,28.50 61.18,31.85 57.84,35.19 54.49,31.85"/><polygon points="65.05,28.50 68.40,31.85 65.05,35.19 61.71,31.85"/><polygon points="27.93,37.03 31.27,40.37 27.93,43.72 24.58,40.37"/><polygon points="36.06,37.03 39.41,40.37 36.06,43.72 32.72,40.37"/><polygon points="59.94,37.03 63.28,40.37 59.94,43.72 56.59,40.37"/><polygon points="68.07,37.03 71.42,40.37 68.07,43.72 64.73,40.37"/><polygon points="30.95,45.55 34.29,48.90 30.95,52.25 27.60,48.90"/><polygon points="38.16,45.55 41.51,48.90 38.16,52.25 34.82,48.90"/><polygon points="57.84,45.55 61.18,48.90 57.84,52.25 54.49,48.90"/><polygon points="65.05,45.55 68.40,48.90 65.05,52.25 61.71,48.90"/><polygon points="39.47,54.08 42.82,57.43 39.47,60.77 36.13,57.43"/><polygon points="48.00,54.08 51.35,57.43 48.00,60.77 44.65,57.43"/><polygon points="56.53,54.08 59.87,57.43 56.53,60.77 53.18,57.43"/><polygon points="32.05,62.93 32.90,63.79 32.05,64.64 31.20,63.79"/><polygon points="34.23,62.93 35.08,63.79 34.23,64.64 33.37,63.79"/><polygon points="36.40,62.93 37.25,63.79 36.40,64.64 35.55,63.79"/><polygon points="29.88,65.11 30.73,65.96 29.88,66.81 29.02,65.96"/><polygon points="31.72,65.11 32.57,65.96 31.72,66.81 30.86,65.96"/><polygon points="36.73,65.11 37.59,65.96 36.73,66.81 35.88,65.96"/><polygon points="38.57,65.11 39.43,65.96 38.57,66.81 37.72,65.96"/><polygon points="29.11,67.28 29.96,68.14 29.11,68.99 28.25,68.14"/><polygon points="31.18,67.28 32.03,68.14 31.18,68.99 30.33,68.14"/><polygon points="37.27,67.28 38.12,68.14 37.27,68.99 36.42,68.14"/><polygon points="39.34,67.28 40.20,68.14 39.34,68.99 38.49,68.14"/><polygon points="29.88,69.46 30.73,70.31 29.88,71.16 29.02,70.31"/><polygon points="31.72,69.46 32.57,70.31 31.72,71.16 30.86,70.31"/><polygon points="36.73,69.46 37.59,70.31 36.73,71.16 35.88,70.31"/><polygon points="38.57,69.46 39.43,70.31 38.57,71.16 37.72,70.31"/><polygon points="32.05,71.63 32.90,72.48 32.05,73.34 31.20,72.48"/><polygon points="34.23,71.63 35.08,72.48 34.23,73.34 33.37,72.48"/><polygon points="36.40,71.63 37.25,72.48 36.40,73.34 35.55,72.48"/><polygon points="43.01,63.22 44.26,63.22 44.26,73.06 43.01,73.06"/><polygon points="43.01,71.81 48.92,71.81 48.92,73.06 43.01,73.06"/><polygon points="51.41,63.22 52.66,63.22 52.66,73.06 51.41,73.06"/><polygon points="51.41,63.22 57.58,63.22 57.58,64.46 51.41,64.46"/><polygon points="51.41,67.48 57.18,67.48 57.18,68.73 51.41,68.73"/><polygon points="51.41,71.81 57.58,71.81 57.58,73.06 51.41,73.06"/><polygon points="62.89,63.22 64.27,63.22 60.75,73.06 59.41,73.06"/><polygon points="62.89,63.22 64.27,63.22 67.74,73.06 66.41,73.06"/><polygon points="61.25,69.38 65.91,69.38 65.91,70.57 61.25,70.57"/></g></g></svg></div>
+    <h1>Trading Home</h1><h2>Market Engine</h2>
+    <div class="sub"></div>
+    <form class="f" autocomplete="off"><input id="lkpw" type="password" placeholder="ENTER ACCESS KEY" autocomplete="current-password" spellcheck="false"><button class="go" type="submit" aria-label="Unlock">&rarr;</button></form>
+    <div class="msg" id="lkmsg"></div>
+    <div class="fid" id="lkfid" hidden><button type="button" class="fidb" id="lkfidgo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9.5 16a3.5 3.5 0 0 0 5 0"/></svg><span>Unlock with Face ID</span></button></div>
+    <a href="#" class="fidset" id="lkfidset" hidden>Set up Face ID</a>
+  </div>`;
+  document.body.prepend(lk); document.body.classList.add("lkon");
+  const clk = () => { const d = new Date(); const e = document.getElementById("lkclock"); if (e) e.innerHTML = d.toLocaleDateString(undefined, {weekday: "short", day: "2-digit", month: "short", year: "numeric"}).toUpperCase() + "<br>" + d.toLocaleTimeString(undefined, {hour12: false}) + " LOCAL"; };
+  clk(); const ci = setInterval(clk, 1000);
+  const cv = lk.querySelector("canvas"), cx = cv.getContext("2d"); let W, Hh, P = [], raf, t0 = performance.now(), last = t0;
+  function size() { const r = devicePixelRatio || 1; W = cv.width = innerWidth * r; Hh = cv.height = innerHeight * r; cx.setTransform(1, 0, 0, 1, 0, 0);
+    const n = Math.round(Math.min(127, innerWidth * innerHeight / 12174)); P = Array.from({length: n}, () => ({x: Math.random() * W, y: Math.random() * Hh, vx: (Math.random() - .5) * .25 * r, vy: (Math.random() - .5) * .25 * r, c: Math.random() < .15 ? "#10b981" : (Math.random() < .2 ? "#8b5cf6" : "#38bdf8")})); }
+  size(); addEventListener("resize", size);
+  function draw() {
+    const r = devicePixelRatio || 1, L = 150 * r; cx.clearRect(0, 0, W, Hh);
+    const now = performance.now(), step = 1.5 * Math.min(4, (now - last) / 16.667); last = now;  // same speed always, whatever the frame rate
+    for (const p of P) { p.x += p.vx * step; p.y += p.vy * step; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > Hh) p.vy *= -1; }
+    cx.lineWidth = r * .75;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < L) { cx.strokeStyle = `rgba(255,255,255,${(1 - d / L) * .37})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); } }
+    const tt = (performance.now() - t0) / 1000;
+    for (const p of P) { cx.fillStyle = "#fff"; cx.globalAlpha = .45 + .13 * Math.sin(tt * 1.3 + p.x); cx.beginPath(); cx.arc(p.x, p.y, 1.6 * r, 0, 7); cx.fill(); }
+    cx.globalAlpha = 1; raf = requestAnimationFrame(draw);
+  }
+  draw();
+  const inp = lk.querySelector("#lkpw"), msg = lk.querySelector("#lkmsg"), ring = lk.querySelector("#lkring"), C = 276.46;
+  const bar = {style: {set transition(v) { ring.style.transition = String(v).replace("width", "stroke-dashoffset"); },
+                       set width(v) { ring.style.strokeDashoffset = String(C * (1 - parseFloat(v) / 100)); }}};
+  setTimeout(() => inp.focus(), 60);
+  async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  let busy = false;
+  lk.querySelector("form").addEventListener("submit", async e => {
+    e.preventDefault(); if (busy) return; busy = true; lk.classList.remove("bad", "shake");
+    msg.className = "msg"; msg.textContent = "Verifying"; bar.style.transition = "width .55s ease"; bar.style.width = "18%";
+    let ok = false; try { ok = await window.SHARE.check(inp.value); } catch (err) { busy = false; msg.className = "msg bad"; msg.textContent = "The page could not load. Try again in a minute"; bar.style.transition = "none"; bar.style.width = "0"; return; }
+    await new Promise(r => setTimeout(r, 600));
+    if (!ok) { bar.style.transition = "none"; bar.style.width = "0"; void lk.offsetWidth; lk.classList.add("bad", "shake"); msg.className = "msg bad"; msg.textContent = "Access denied"; inp.select(); busy = false; return; }
+    grant();
+  });
+  const FK = "lk_fid_" + location.host, fidRow = lk.querySelector("#lkfid"), fidGo = lk.querySelector("#lkfidgo"), fidSet = lk.querySelector("#lkfidset");
+  const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  let keyOk = false;  // worked out while typing, so Face ID setup can start right on the tap (iPhones require that)
+  inp.addEventListener("input", async () => { const v = inp.value; const h = await sha(v); if (inp.value === v) keyOk = h === LOCK_SHA; });
+  const say = (t, cls) => { msg.className = "msg" + (cls ? " " + cls : ""); msg.textContent = t; };
+  (async () => {
+    const phone = false;  // no Face ID on the shared copy
+    if (!phone || !window.PublicKeyCredential || !window.isSecureContext) return;
+    let can = false; try { can = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (_) {}
+    if (!can) return;
+    fidRow.hidden = false;                      // the passkey lives in the phone's keychain, so unlocking never depends on saved page data
+    if (!localStorage.getItem(FK)) fidSet.hidden = false;
+  })();
+  const uv = c => { try { return (new Uint8Array(c.response.authenticatorData)[32] & 4) === 4; } catch (_) { return false; } };
+  fidGo.addEventListener("click", () => {
+    if (busy) return;
+    busy = true; lk.classList.remove("bad", "shake"); say("Look at the phone");
+    const id = localStorage.getItem(FK), pk = {challenge: rnd(32), userVerification: "required", timeout: 60000};
+    if (id) pk.allowCredentials = [{type: "public-key", id: unb64(id), transports: ["internal"]}];
+    navigator.credentials.get({publicKey: pk})
+      .then(c => { if (!c || !uv(c)) { const e = new Error("not verified"); e.name = "NotAllowedError"; throw e; } localStorage.setItem(FK, b64(c.rawId)); fidSet.hidden = true; grant(); })
+      .catch(err => { busy = false; fidSet.hidden = false;
+        say(err && err.name === "NotAllowedError" ? "Not set up here yet, or cancelled" : "Face ID failed · use the key", "bad"); });
+  });
+  fidSet.addEventListener("click", e => {
+    e.preventDefault(); if (busy) return;
+    if (!keyOk) { say("Type the access key, then tap Set up", "bad"); inp.focus(); return; }
+    busy = true; say("Look at the phone");
+    navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: "Trading Home"},
+      user: {id: new TextEncoder().encode("trading-home-owner"), name: "Trading Home", displayName: "Trading Home"},
+      pubKeyCredParams: [{type: "public-key", alg: -7}, {type: "public-key", alg: -257}],
+      authenticatorSelection: {authenticatorAttachment: "platform", residentKey: "required", requireResidentKey: true, userVerification: "required"}, timeout: 60000}})
+      .then(c => { localStorage.setItem(FK, b64(c.rawId)); fidSet.hidden = true; fidRow.hidden = false; grant("Face ID set up · loading engine"); })
+      .catch(err => { busy = false; say(err && err.name === "NotAllowedError" ? "Face ID setup cancelled" : "Face ID setup failed", "bad"); });
+  });
+  async function grant(first) {
+    if (window.SHARE) { busy = true; msg.className = "msg ok"; msg.textContent = "Access granted · loading engine"; lk.classList.add("won");
+      bar.style.transition = "width .9s linear"; bar.style.width = "100%"; await new Promise(r => setTimeout(r, 950)); return window.SHARE.enter(); }
+    busy = true;
+    msg.className = "msg ok"; msg.textContent = first || "Access granted · loading engine";
+    lk.classList.add("won");
+    try { if (typeof setView === "function") setView("map"); } catch (_) {}
+    msg.textContent = "Access granted · building engine";
+    const t0 = performance.now(), est = Math.min(20000, Math.max(1500, +(localStorage.getItem("lk_build_ms") || 4000)));
+    let p = 0, done = false, doneAt = 0, pAt = 0, rafP = 0;
+    const tick = () => { const t = performance.now() - t0;
+      if (!done) { const lin = t / est, f = lin < 0.9 ? lin : 0.9 + 0.08 * (1 - Math.exp(-(lin - 0.9) * 2)); p = Math.max(p, 0.18 + 0.82 * f); }
+      else { const v = Math.max(0.82 / est, 1 / 900); p = Math.min(1, pAt + (performance.now() - doneAt) * v); }
+      bar.style.width = (p * 100).toFixed(2) + "%"; if (p < 1) rafP = requestAnimationFrame(tick); };
+    ring.style.transition = "none"; rafP = requestAnimationFrame(tick);
+    for (let i = 0; i < 200 && !window.MAP_READY; i++) await new Promise(r => setTimeout(r, 100));
+    try { await Promise.race([window.MAP_READY, new Promise(r => setTimeout(r, 25000))]); } catch (_) {}
+    try { if (typeof setView === "function" && typeof VIEW !== "undefined" && VIEW !== "map") setView("map"); } catch (_) {}
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    try { localStorage.setItem("lk_build_ms", String(Math.round(performance.now() - t0))); } catch (_) {}
+    pAt = p; doneAt = performance.now(); done = true; msg.textContent = "Engine online";
+    await new Promise(r => { const w = () => p >= 1 ? r() : setTimeout(w, 30); w(); });
+    cancelAnimationFrame(rafP);
+    await new Promise(r => setTimeout(r, 250));
+    setTimeout(() => { document.body.classList.remove("lkon"); document.body.classList.add("lkout"); lk.classList.add("open"); }, 700);
+    setTimeout(() => { cancelAnimationFrame(raf); clearInterval(ci); lk.remove(); document.body.classList.remove("lkout"); }, 1900);
+  }
+})();
+
+</script>
+<script>
+
+
+const say = (t, ok) => { const m = document.getElementById("lkmsg"); if (m) { m.textContent = t; m.className = "msg" + (ok ? " ok" : " bad"); } };
+function idb() {
+  return new Promise((ok, bad) => { const r = indexedDB.open("ait-share-v1", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); });
+}
+async function put(v) { const db = await idb(); await new Promise((ok, bad) => { const t = db.transaction("k", "readwrite");
+  t.objectStore("k").delete("keys"); if (v === null) t.objectStore("k").delete("raw"); else t.objectStore("k").put(v, "raw"); t.oncomplete = ok; t.onerror = () => bad(t.error); }); }
+async function get() { const db = await idb(); return new Promise((ok) => { const q = db.transaction("k").objectStore("k").get("raw");
+  q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); }
+async function nameOf(k, key) {
+  const sig = await crypto.subtle.sign("HMAC", k.name, new TextEncoder().encode("name:" + key));
+  return [...new Uint8Array(sig)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("") + ".bin";
+}
+async function works(k) {
+  const r = await fetch("d/" + (await nameOf(k, "app.html")), { cache: "no-cache" });
+  if (r.status === 404) throw new Error("wrong"); // file names come from the password too: a wrong one finds nothing
+  if (!r.ok) throw new Error("site");
+  const b = await r.arrayBuffer();
+  await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k.aes, b.slice(12)); // throws on a wrong password
+}
+async function derive(pw) {
+  const s = await (await fetch("salt.json", { cache: "no-cache" })).json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.normalize("NFC")), "PBKDF2", false, ["deriveBits"]);
+  const salt = Uint8Array.from(atob(s.salt), (c) => c.charCodeAt(0));
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: s.iter }, base, 512));
+  return { aes: bits.slice(0, 32), name: bits.slice(32) };
+}
+async function toKeys(raw) {
+  const bits = { slice: (a) => (a === 0 ? raw.aes : raw.name) };
+  return {
+    aes: await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-GCM", false, ["decrypt"]),
+    name: await crypto.subtle.importKey("raw", bits.slice(32), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]),
+  };
+}
+async function enter() {
+  const reg = await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" });
+  try { await reg.update(); } catch (e) {}
+  await navigator.serviceWorker.ready;
+  if (reg.active) reg.active.postMessage("forget");
+  // make sure this worker (not an older copy) is the one answering before the app opens
+  await new Promise((ok) => setTimeout(ok, 300));
+  location.replace("app.html");
+}
+(async () => {
+  if (!("serviceWorker" in navigator) || !window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") {
+    say("This browser is too old for this page. Please open the link in a current Chrome, Edge, Safari or Firefox."); return;
+  }
+  const q = new URLSearchParams(location.search);
+  if (q.has("lock")) {
+    await put(null);
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    history.replaceState(null, "", location.pathname); say("Locked. The password is needed again on this device.", true); return;
+  }
+  const raw = await get();
+  if (raw && raw.aes && !q.has("locked")) { try { await works(await toKeys(raw)); say("Opening...", true); return enter(); } catch (e) { await put(null); } }
+  if (q.has("locked")) { await put(null); say("Please enter the password again (it may have changed)."); }
+})();
+window.SHARE = {
+  check: async (pw) => { pw = (pw || "").trim(); if (!pw) return false; const raw = await derive(pw); const k = await toKeys(raw);
+    try { await works(k); } catch (err) { if (err.message === "site") throw err; return false; }
+    await put(raw); return true; },
+  enter: () => enter(),
+};
+
+</script>
+</body>
+</html>
